@@ -4,6 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
 <title>A Little Surprise for Surbhi ❤️</title>
 
 <style>
@@ -168,11 +169,12 @@ body {
     transform: scale(0.96);
 }
 
-/* PORTRAIT */
+/* PORTRAIT PAGE */
 
 .portrait-page {
     background:
         radial-gradient(ellipse at center, #17213a 0%, #08090f 70%);
+    overflow: hidden;
 }
 
 .portrait-title {
@@ -187,18 +189,32 @@ body {
     margin-bottom: 30px;
 }
 
+/* COLOUR ASCII IMAGE */
+
+.ascii-container {
+    width: 100%;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    display: flex;
+    justify-content: center;
+    padding: 8px 0;
+}
+
 #ascii {
     font-family: "Courier New", monospace;
-    font-size: 5px;
-    line-height: 5px;
+    font-size: 4px;
+    line-height: 4px;
     font-weight: bold;
     white-space: pre;
-    color: #f5d9e6;
     text-align: center;
-    max-width: 100%;
-    overflow: hidden;
-    text-shadow: 0 0 5px #e8b8d0;
+    letter-spacing: 0;
+    flex-shrink: 0;
     animation: reveal 3s ease;
+}
+
+#ascii span {
+    display: inline;
 }
 
 @keyframes reveal {
@@ -221,13 +237,18 @@ body {
 }
 
 @media(max-width: 500px) {
+
     #ascii {
-        font-size: 3.2px;
-        line-height: 3.2px;
+        font-size: 4px;
+        line-height: 4px;
     }
 
     .portrait-title {
         font-size: 25px;
+    }
+
+    .portrait-subtitle {
+        font-size: 12px;
     }
 }
 </style>
@@ -235,21 +256,28 @@ body {
 
 <body>
 
+<!-- BACKGROUND MUSIC -->
+
 <audio id="music" loop>
     <source src="surbhi.mp3.mp3" type="audio/mpeg">
 </audio>
+
 
 <!-- PAGE 1: ENVELOPE -->
 
 <section class="page active" id="page1">
 
-    <div class="small">A LITTLE SOMETHING FOR YOU</div>
+    <div class="small">
+        A LITTLE SOMETHING FOR YOU
+    </div>
 
     <div class="envelope" id="envelope" onclick="openLetter()">
         <div class="env-text">For Surbhi ✉</div>
     </div>
 
-    <div class="hint">Touch the envelope to open ❤️</div>
+    <div class="hint">
+        Touch the envelope to open ❤️
+    </div>
 
 </section>
 
@@ -282,8 +310,12 @@ body {
         <p>
             This little surprise is just a small way
             of saying that someone genuinely wishes
-            good things for you.MERI MAA
-            TUM TIMEPASS NAHI HO BAHUT SPECIAL HO.
+            good things for you.
+        </p>
+
+        <p>
+            Aur haan, tum timepass nahi ho.
+            Bahut special ho. ❤️
         </p>
 
         <div class="signature">
@@ -304,20 +336,23 @@ body {
 
 <section class="page portrait-page" id="page3">
 
-    <h1 class="portrait-title">And somehow...</h1>
+    <h1 class="portrait-title">
+        And somehow...
+    </h1>
 
     <p class="portrait-subtitle">
         A little piece of art, just for you ❤️
     </p>
 
-    <pre id="ascii">Creating something special...</pre>
+    <div class="ascii-container">
+        <pre id="ascii">Creating something special...</pre>
+    </div>
 
     <p class="ending">
         Some pictures are more than just pictures.
         They hold little moments worth remembering.
-        <br>
+        <br><br>
         Stay happy, Surbhi. ❤️
-        Yahi photo thi merepass 
     </p>
 
     <div class="heart">♥</div>
@@ -331,15 +366,21 @@ const music = document.getElementById("music");
 const envelope = document.getElementById("envelope");
 
 function changePage(oldPage, newPage) {
+
     document.getElementById(oldPage).classList.remove("active");
+
     document.getElementById(newPage).classList.add("active");
 }
+
+
+// OPEN ENVELOPE
 
 function openLetter() {
 
     music.volume = 0.65;
+
     music.play().catch(() => {
-        console.log("Tap again if audio does not start.");
+        console.log("Audio could not start.");
     });
 
     envelope.classList.add("open");
@@ -349,6 +390,9 @@ function openLetter() {
     }, 650);
 }
 
+
+// SHOW PORTRAIT
+
 function showPortrait() {
 
     changePage("page2", "page3");
@@ -357,7 +401,7 @@ function showPortrait() {
 }
 
 
-// ASCII IMAGE GENERATOR
+// ASCII IMAGE GENERATOR - FULL COLOUR, FULL PHOTO
 
 function createASCII() {
 
@@ -370,32 +414,44 @@ function createASCII() {
         const canvas = document.createElement("canvas");
         const ctx = canvas.getContext("2d");
 
-        // Crop the upper-left portrait from the collage.
-        // If the image dimensions change, adjust these values.
-        const cropX = 0;
-        const cropY = 0;
-        const cropW = img.width * 0.49;
-        const cropH = img.height * 0.49;
+        // Complete photo: no cropping
 
-        const columns = window.innerWidth < 500 ? 105 : 150;
+        const columns = window.innerWidth < 500 ? 130 : 190;
+
+        // Maintain original image proportions.
+        // 0.60 compensates for character height/width.
+
         const rows = Math.round(
-            columns * cropH / cropW * 0.60
+            columns * (img.height / img.width) * 0.60
         );
 
         canvas.width = columns;
         canvas.height = rows;
 
+        // Draw the ENTIRE original image
+
         ctx.drawImage(
             img,
-            cropX, cropY, cropW, cropH,
-            0, 0, columns, rows
+            0,
+            0,
+            img.width,
+            img.height,
+            0,
+            0,
+            columns,
+            rows
         );
 
         const pixels = ctx.getImageData(
-            0, 0, columns, rows
+            0,
+            0,
+            columns,
+            rows
         ).data;
 
-        const chars = "@#8&%$*+=-:. ";
+        // Characters from dark to bright
+
+        const chars = "@#W$8&Q0B6G9*+=-:. ";
 
         let output = "";
 
@@ -409,28 +465,43 @@ function createASCII() {
                 const g = pixels[index + 1];
                 const b = pixels[index + 2];
 
+                // Calculate brightness
+
                 const brightness =
-                    (r * 0.299 + g * 0.587 + b * 0.114);
+                    0.299 * r +
+                    0.587 * g +
+                    0.114 * b;
 
                 const charIndex = Math.floor(
                     brightness / 256 * chars.length
                 );
 
-                output += chars[
+                const character = chars[
                     Math.min(charIndex, chars.length - 1)
                 ];
+
+                // Preserve original RGB colours
+
+                output +=
+                    '<span style="color:rgb(' +
+                    r + ',' + g + ',' + b +
+                    ')">' + character + '</span>';
             }
 
             output += "\n";
         }
 
-        document.getElementById("ascii").textContent = output;
+        document.getElementById("ascii").innerHTML = output;
     };
 
+
     img.onerror = function() {
+
         document.getElementById("ascii").textContent =
-            "Please check that surbhi.jpg is uploaded correctly.";
+            "Photo not found! Please check surbhi.jpg.jpeg";
+
     };
+
 }
 
 </script>
